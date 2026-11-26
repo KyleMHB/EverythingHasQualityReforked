@@ -26,7 +26,9 @@ Settings and the probe mods only take effect at startup, so each mod set gets it
 .\package-local.ps1 -ManagedPath E:\Steam\steamapps\common\RimWorld -DotNetPath .dotnet\sdk10\dotnet.exe
 .\deploy.ps1 -Destination E:\Steam\steamapps\common\RimWorld\Mods\ConfigurableQuality
 dotnet build DevTests/ConfigurableQuality.DevTests.csproj -c Release
-python Tools/cq_test.py run cq-fresh cq-settings cq-progression cq-production cq-market cq-equipment cq-provider cq-takeover cq-mechbionics cq-ebf --seed 1
+python Tools/cq_test.py run cq-fresh cq-settings cq-progression cq-production cq-market cq-equipment cq-provider cq-takeover cq-mechbionics cq-ebf cq-ce --seed 1
+# Before release: the shared perf baseline, in its own launch with Dubs Performance Analyzer (mod set `perf`, kept out of batchModSets).
+python Tools/cq_test.py run perf --mods perf --seed 1
 # Before release only: the open session keeps the developer DLLs in the mod folder.
 python Tools/cq_test.py close-session
 python Tools/cq_test.py release-check
@@ -223,4 +225,14 @@ A Steam comment (2026-11-21) reported that the reload part of "Aim time, reload,
 The cases are mechanical: the job is started directly and its wait toil's length is read; the reload is not run to the end.
 
 - **2026-11-21, `20261121-010524-cq-ce-s1-d77ccb35`:** 3 of 3 passed on RimWorld 1.7.5014 with Combat Extended 16.7.4 (Workshop 2890901044, which lists only 1.6 but loaded). Reload factor 1.053/1/0.833; reload wait 211/200/167 ticks. This run was before the effect became a cost, when Mild divided the reload factor by the benefit curve.
+- **2026-11-26, `20261126-134603-cq-ce-s1-11fbf63c`:** 3 of 3 passed with the effect as `CeHandlingCost`, on RimWorld 1.7.5014 and Combat Extended 16.7.4. Reload factor 1.05/1/0.8; reload wait 315/300/240 ticks.
 - **Not covered:** the other four Combat Extended effects, the tooltip mod the player uses, and RimWorld 1.6.
+
+### 2026-11-26 release
+
+Mech energy use and Combat Extended aim time became cost effects, with old presets converted on load.
+
+- **Checks:** 1.6 and 1.7 Release builds had 0 warnings. `check-local.ps1` passed (7 programs, including the old-preset conversion cases in `SettingsChecks`), and so did `check-game-adapters.ps1`.
+- **In game, seed 1:** `cq-fresh` 3/3, `cq-settings` 5/5, `cq-progression` 6/6, `cq-production` 3/3, `cq-market` 5/5, `cq-equipment` 5/5, `cq-provider` 3/3, `cq-takeover` 3/3 and `cq-mechbionics` 8/8 passed (`20261126-134228` to `20261126-134400`), as did `cq-ce` 3/3 (above).
+- **Perf:** `perf.mod-tick` read 0.0013 ms/tick (`20261126-134653-perf-s1-d713634a`). `release-check` passed, with a warning that the mod has no targeted `perf.*` cases.
+- **Not run:** `cq-ebf`, because Elite Bionics Framework is no longer installed. The part hit points code did not change since its 2026-11-15 pass.
