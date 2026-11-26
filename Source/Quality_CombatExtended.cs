@@ -22,7 +22,8 @@ namespace ConfigurableQuality
         private static readonly Dictionary<EffectId, CeStat[]> ceStats = new Dictionary<EffectId, CeStat[]>
         {
             { EffectId.CeRange, new[] { Higher("RangedWeapon_RangeMultiplier") } },
-            { EffectId.CeHandling, new[] { Lower("RangedWeapon_WarmupMultiplier"), Lower("CE_RangedWeapon_ReloadFactor"), Lower("SwayFactor"), Lower("Recoil") } },
+            // A cost effect: its factor is already the multiplier for these lower-is-better stats, so it scales them directly.
+            { EffectId.CeHandlingCost, new[] { Higher("RangedWeapon_WarmupMultiplier"), Higher("CE_RangedWeapon_ReloadFactor"), Higher("SwayFactor"), Higher("Recoil") } },
             // Combat Extended already scales the stats below by quality, so these effects wait for the take-over switch.
             { EffectId.CeAccuracy, new[] { Higher("SightsEfficiency"), Lower("ShotSpread") } },
             { EffectId.CeMelee, new[] { Higher("MeleePenetrationFactor"), Higher("ToughnessRating") } },
@@ -38,7 +39,7 @@ namespace ConfigurableQuality
             switch (id)
             {
                 case EffectId.CeRange:
-                case EffectId.CeHandling:
+                case EffectId.CeHandlingCost:
                 case EffectId.CeAccuracy: return def.IsRangedWeapon;
                 case EffectId.CeMelee: return def.IsWeapon && def.tools?.Count > 0;
                 case EffectId.CeApparel: return def.IsApparel && !def.IsWeapon;

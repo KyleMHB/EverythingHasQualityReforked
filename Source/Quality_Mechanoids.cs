@@ -26,7 +26,8 @@ namespace ConfigurableQuality
             { EffectId.MechCombat, new[] { Higher("MeleeHitChance"), Higher("MeleeDodgeChance"), Higher("ShootingAccuracyPawn"), Higher("MeleeDamageFactor"),
                 Lower("AimingDelayFactor"), Lower("MeleeCooldownFactor"), Lower("RangedCooldownFactor") } },
             { EffectId.MechArmor, new[] { Higher("ArmorRating_Sharp"), Higher("ArmorRating_Blunt"), Higher("ArmorRating_Heat"), Lower("IncomingDamageFactor") } },
-            { EffectId.MechEnergy, new[] { Lower("MechEnergyUsageFactor"), Lower("MechEnergyLossPerHP") } }
+            // A cost effect: its factor is already the energy multiplier, so it scales the stats directly.
+            { EffectId.MechEnergyUse, new[] { Higher("MechEnergyUsageFactor"), Higher("MechEnergyLossPerHP") } }
         };
         internal static readonly EffectId[] Ids = mechStats.Keys.ToArray();
         private static readonly List<StatDef> owned = new List<StatDef>();
@@ -171,7 +172,7 @@ namespace ConfigurableQuality
         private readonly EffectId effect;
         private readonly bool lowerIsBetter;
         internal StatPart_QualityMechanoid(EffectId effect, bool lowerIsBetter) { this.effect = effect; this.lowerIsBetter = lowerIsBetter; }
-        // The configured factor is "how much better": a lower-is-better stat such as energy use is divided by it.
+        // The configured factor is "how much better": a lower-is-better stat such as a cooldown is divided by it.
         private float Factor(StatRequest req)
         {
             float factor = req.HasThing ? QualityMechanoids.Factor(effect, req.Thing) : 1f;

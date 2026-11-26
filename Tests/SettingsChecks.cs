@@ -52,6 +52,37 @@ partial class SettingsChecks
         string activeBeforeSave = session.Active.Serialize();
         Check(editor.Save().Count == 0 && session.Saved.Serialize() == customLimits && session.Active.Serialize() == activeBeforeSave, "production Save affects next restart only");
     }
+    // Presets saved before aim time and energy use became costs store them as "CeHandling" and "MechEnergy" with benefit factors.
+    static string OldBenefitPreset(string oldId, string newId, string factors, bool enabled)
+    {
+        var root = System.Xml.Linq.XElement.Parse(new QualityConfiguration().Serialize());
+        var entry = root.Element("effects").Elements("effect").Single(e => (string)e.Attribute("id") == newId);
+        entry.SetAttributeValue("id", oldId);
+        entry.SetAttributeValue("enabled", enabled ? "true" : "false");
+        entry.Value = factors;
+        return root.ToString();
+    }
+    static void CheckBenefitToCostMigration()
+    {
+        var mildCost = new[] { 1.05f, 1.02f, 1f, .98f, .95f, .9f, .8f };
+        foreach (var (oldId, cost) in new[] { ("CeHandling", EffectId.CeHandlingCost), ("MechEnergy", EffectId.MechEnergyUse) })
+        {
+            string newId = cost.ToString();
+            var mild = OldBenefitPreset(oldId, newId, "0.95,0.98,1,1.02,1.05,1.1,1.2", true);
+            foreach (var loaded in new[] { QualityConfiguration.Parse(mild), QualityConfiguration.ParseSnapshot(mild) })
+                Check(!loaded.Effects.ContainsKey(oldId) && loaded.Effects[newId].Enabled && loaded.Effects[newId].Factors.SequenceEqual(mildCost),
+                    oldId + ": old Mild benefit loads as the Mild cost");
+            var medium = QualityEffectCatalog.Curve(EffectId.BuildingDurability, true).Select(v => (float)Math.Pow(v, 2));
+            var mediumLoaded = QualityConfiguration.ParseSnapshot(OldBenefitPreset(oldId, newId, string.Join(",", medium.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture))), false));
+            var mediumCost = QualityEffectCatalog.Curve(cost, true).Select(v => (float)Math.Pow(v, 2)).ToArray();
+            Check(!mediumLoaded.Effects[newId].Enabled && mediumLoaded.Effects[newId].Factors.Zip(mediumCost, (x, y) => Math.Abs(x - y) < .00001f).All(v => v),
+                oldId + ": old Medium benefit at strength 2 loads as the Medium cost at strength 2 and stays off");
+            var custom = QualityConfiguration.Parse(OldBenefitPreset(oldId, newId, "1,1,1,1,1,1.25,2", true)).Effects[newId].Factors;
+            Check(custom[2] == 1f && custom[5] == .8f && custom[6] == .5f, oldId + ": old custom factors keep the same effect");
+            var migrated = QualityConfiguration.Parse(mild).Serialize();
+            Check(QualityConfiguration.ParseSnapshot(migrated).Serialize() == migrated, oldId + ": migrated cost roundtrips unchanged");
+        }
+    }
     static void CheckEffectCurves()
     {
         var session = new QualityConfigurationSession(new QualityConfiguration());
@@ -318,6 +349,7 @@ partial class SettingsChecks
         Check(legacy.Effects.Values.All(e => !e.Enabled), "upgrades add no enabled effects");
         var roundtrip = QualityConfiguration.Parse(legacy.Serialize());
         Check(roundtrip.Serialize() == legacy.Serialize(), "schema roundtrip is idempotent including missing mods");
+        CheckBenefitToCostMigration();
         var clone = legacy.Clone();
         clone.Assignment.Items.Clear(); clone.Effects["BuildingDurability"].Factors[0] = 2;
         Check(legacy.Assignment.Items.Count == 2 && legacy.Effects["BuildingDurability"].Factors[0] == .95f, "clone does not share rules or arrays");

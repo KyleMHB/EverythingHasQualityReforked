@@ -10,12 +10,12 @@ using static ConfigurableQuality.DevTests.MechBionicsBatch;
 namespace ConfigurableQuality.DevTests;
 
 // Expected behaviour (Source/Quality_CombatExtended.cs; Steam report 2026-11-21 that reload quality does nothing). Mod set "ce"
-// (Core, Combat Extended) loads the ebf settings plus "Aim time, reload, sway and recoil" (CeHandling) on with Mild factors
-// .95/.98/1/1.02/1.05/1.10/1.20.
-// - CeHandling is available and the mod's stat part is on CE_RangedWeapon_ReloadFactor.
-// - An assault rifle's CE_RangedWeapon_ReloadFactor is 1/.95, 1 and 1/1.2 at Awful, Normal and Legendary.
+// (Core, Combat Extended) loads the ebf settings plus "Aim time, reload, sway and recoil" (CeHandlingCost) on with Mild cost
+// factors 1.05/1.02/1/.98/.95/.90/.80.
+// - CeHandlingCost is available and the mod's stat part is on CE_RangedWeapon_ReloadFactor.
+// - An assault rifle's CE_RangedWeapon_ReloadFactor is 1.05, 1 and .8 at Awful, Normal and Legendary.
 // - Combat Extended's own reload job for that rifle, started on a colonist holding it with ammunition, waits the Normal duration
-//   x1/.95 at Awful and x1/1.2 at Legendary (CE rounds each duration up to a whole tick).
+//   x1.05 at Awful and x.8 at Legendary (CE rounds each duration up to a whole tick).
 // Mechanical: starts CE's ReloadWeapon job directly and reads the length of its wait toil. Not covered: the reload finishing,
 // the pawn's Reload speed tooltip, and the other CE effects.
 public class CombatExtendedBatch : Batch
@@ -31,10 +31,10 @@ public class CombatExtendedBatch : Batch
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
         var factorStat = DefDatabase<StatDef>.GetNamedSilentFail("CE_RangedWeapon_ReloadFactor");
-        bool available = Call<bool>("Available", "CeHandling");
+        bool available = Call<bool>("Available", "CeHandlingCost");
         bool owned = factorStat != null && CqKit.Parts(factorStat).Count > 0;
-        ctx.Begin("cq.ce-available").Expect("CeHandling", "available").Expect("part on reload factor", true)
-            .Observe("CeHandling", $"available={available} reason={Call<string>("Reason", "CeHandling")}")
+        ctx.Begin("cq.ce-available").Expect("CeHandlingCost", "available").Expect("part on reload factor", true)
+            .Observe("CeHandlingCost", $"available={available} reason={Call<string>("Reason", "CeHandlingCost")}")
             .Observe("part on reload factor", owned)
             .Check(available && owned, "the handling effect is unavailable or has no stat part on CE's reload factor");
 
@@ -55,7 +55,7 @@ public class CombatExtendedBatch : Batch
             return rifle.GetStatValue(factorStat, true);
         }
         var factors = Measured.Select(Factor).ToArray();
-        var expected = Measured.Select(q => 1f / CqKit.MildBenefit[(int)q]).ToArray();
+        var expected = Measured.Select(q => TakeOverKit.MildCost[(int)q]).ToArray();
         ctx.Begin("cq.ce-reload-factor")
             .Expect("Awful / Normal / Legendary", string.Join(" / ", expected.Select(v => v.ToString("0.###"))))
             .Observe("Awful / Normal / Legendary", string.Join(" / ", factors.Select(v => v.ToString("0.###"))))
@@ -89,7 +89,7 @@ public class CombatExtendedBatch : Batch
             yield return Wait.Ticks(1);
         }
         int normal = durations[1];
-        var expectedTicks = Measured.Select(q => normal / CqKit.MildBenefit[(int)q]).ToArray();
+        var expectedTicks = Measured.Select(q => normal * TakeOverKit.MildCost[(int)q]).ToArray();
         ctx.Begin("cq.ce-reload-job").Subject(pawn)
             .Expect("reload ticks Awful / Normal / Legendary", string.Join(" / ", expectedTicks.Select(v => v.ToString("0.#"))))
             .Observe("reload ticks Awful / Normal / Legendary", string.Join(" / ", durations))

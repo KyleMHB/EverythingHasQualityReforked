@@ -97,7 +97,7 @@ public class MechBionicsBatch : Batch
 
     private static void Available(BatchContext ctx)
     {
-        string[] on = { "MechWork", "MechCombat", "MechArmor", "MechEnergy", "BionicEfficiency" };
+        string[] on = { "MechWork", "MechCombat", "MechArmor", "MechEnergyUse", "BionicEfficiency" };
         var c = ctx.Begin("cq.mechbionics-available").Expect("available", string.Join(",", on)).Expect("BionicHitPoints", "unavailable, nothing to act on");
         foreach (var id in on.Append("BionicHitPoints"))
             c.Observe(id, $"available={Call<bool>("Available", id)} noItems={Call<bool>("NoItems", id)} elsewhere={Call<bool>("HandledElsewhere", id)} reason={Call<string>("Reason", id)}");

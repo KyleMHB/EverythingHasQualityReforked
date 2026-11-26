@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <QEverything.Mechanoids.Available>Scales a mechanoid's own stats by its quality. A gestated mech gets its quality from its mechanitor's Crafting skill, and a creative inspiration counts. Other mechs, such as raiders, get a random quality, mostly Normal or Good. Stats where lower is better, such as energy use, are divided by the factor. Mechs made while every mechanoid effect was off have no quality and stay unchanged.</QEverything.Mechanoids.Available>
+  <QEverything.Mechanoids.Available>Scales a mechanoid's own stats by its quality. A gestated mech gets its quality from its mechanitor's Crafting skill, and a creative inspiration counts. Other mechs, such as raiders, get a random quality, mostly Normal or Good. Energy use is a cost: a factor of 0.8 means the mech uses 20% less energy. In the other groups, stats where lower is better, such as attack cooldowns, are divided by the factor. Mechs made while every mechanoid effect was off have no quality and stay unchanged.</QEverything.Mechanoids.Available>
   <QEverything.Mechanoids.Partial>Scales the stats in this group that Quality Mechanoids leaves alone. The rest stay with Quality Mechanoids unless this effect takes over.</QEverything.Mechanoids.Partial>
   <QEverything.Mechanoids.Foreign>Quality Mechanoids already scales these stats. Tick the take-over option to use this mod's strengths instead.</QEverything.Mechanoids.Foreign>
   <QEverything.Mechanoids.NoMechs>No mechanoids are loaded.</QEverything.Mechanoids.NoMechs>

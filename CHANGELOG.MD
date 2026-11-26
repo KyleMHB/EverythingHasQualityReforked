@@ -1,6 +1,14 @@
 # Changelog
 
-Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings.
+<!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
+
+## 2026-11-26
+
+### Changed
+
+- Mechanoid energy use is now a cost, like the cooldown effects, so a lower factor means less energy. The editor shows Legendary as -20% where it used to show +20%. Saved settings and presets convert when they load, and the effect stays on or off as it was. A Mild or Medium curve stays that curve, though Mild Legendary mechs now use 20% less energy instead of 17%. Custom factors keep the same energy use.
+- The Combat Extended effect "Aim time, reload, sway and recoil" is now a cost as well, so Legendary shows -20% where it used to show +20%. It converts on load in the same way: Mild Legendary weapons now take 20% less instead of 17%, and custom factors keep the same effect.
+- Two Combat Extended effects are renamed to say which way each stat improves: "Sights and tighter shot spread" and "Lighter worn bulk and night vision". They work as before.
 
 ## 2026-11-15
 

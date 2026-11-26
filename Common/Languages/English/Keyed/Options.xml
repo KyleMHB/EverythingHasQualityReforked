@@ -75,14 +75,14 @@
   <QEverything.Options.Effect.EquipmentAbilities>Equipment: abilities and psycasting</QEverything.Options.Effect.EquipmentAbilities>
   <QEverything.Options.Effect.MeleeCooldown>Melee weapon cooldown</QEverything.Options.Effect.MeleeCooldown>
   <QEverything.Options.Effect.CeRange>Ranged weapon range</QEverything.Options.Effect.CeRange>
-  <QEverything.Options.Effect.CeHandling>Aim time, reload, sway and recoil</QEverything.Options.Effect.CeHandling>
-  <QEverything.Options.Effect.CeAccuracy>Sights and shot spread</QEverything.Options.Effect.CeAccuracy>
+  <QEverything.Options.Effect.CeHandlingCost>Aim time, reload, sway and recoil</QEverything.Options.Effect.CeHandlingCost>
+  <QEverything.Options.Effect.CeAccuracy>Sights and tighter shot spread</QEverything.Options.Effect.CeAccuracy>
   <QEverything.Options.Effect.CeMelee>Melee penetration and parrying</QEverything.Options.Effect.CeMelee>
-  <QEverything.Options.Effect.CeApparel>Worn bulk and night vision</QEverything.Options.Effect.CeApparel>
+  <QEverything.Options.Effect.CeApparel>Lighter worn bulk and night vision</QEverything.Options.Effect.CeApparel>
   <QEverything.Options.Effect.MechWork>Mechanoid work, movement and carrying</QEverything.Options.Effect.MechWork>
   <QEverything.Options.Effect.MechCombat>Mechanoid accuracy, damage and attack speed</QEverything.Options.Effect.MechCombat>
   <QEverything.Options.Effect.MechArmor>Mechanoid armor</QEverything.Options.Effect.MechArmor>
-  <QEverything.Options.Effect.MechEnergy>Mechanoid energy use</QEverything.Options.Effect.MechEnergy>
+  <QEverything.Options.Effect.MechEnergyUse>Mechanoid energy use</QEverything.Options.Effect.MechEnergyUse>
   <QEverything.Options.Effect.BionicEfficiency>Installed part efficiency</QEverything.Options.Effect.BionicEfficiency>
   <QEverything.Options.Effect.BionicHitPoints>Installed part hit points</QEverything.Options.Effect.BionicHitPoints>
   <QEverything.Options.Effect.RangedCooldown>Ranged weapon cooldown</QEverything.Options.Effect.RangedCooldown>

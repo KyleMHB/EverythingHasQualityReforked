@@ -10,7 +10,7 @@
   <QEverything.EquipmentCombat.CeMissing>Needs Combat Extended, which is not loaded.</QEverything.EquipmentCombat.CeMissing>
   <QEverything.EquipmentCombat.CeNative>Combat Extended already scales these stats by quality. Tick the take-over option to use this mod's strengths instead.</QEverything.EquipmentCombat.CeNative>
   <QEverything.EquipmentCombat.CePartial>Scales the Combat Extended stats in this group that have no quality curve yet. The rest keep Combat Extended's own curve unless this effect takes over.</QEverything.EquipmentCombat.CePartial>
-  <QEverything.EquipmentCombat.CeAvailable>Scales Combat Extended item stats. A higher factor is always better: stats where lower is better, such as recoil, are divided by it.</QEverything.EquipmentCombat.CeAvailable>
+  <QEverything.EquipmentCombat.CeAvailable>Scales Combat Extended item stats. Aim time, reload, sway and recoil is a cost: a factor of 0.8 means 20% less of each. In the other effects a higher factor is better, and stats where lower is better, such as shot spread and worn bulk, are divided by it.</QEverything.EquipmentCombat.CeAvailable>
   <QEverything.EquipmentCombat.CeExplanation>Quality (Configurable Quality): x{0}</QEverything.EquipmentCombat.CeExplanation>
   <QEverything.EquipmentCombat.TrapExplanation>Trap quality damage: x{0}</QEverything.EquipmentCombat.TrapExplanation>
   <QEverything.EquipmentCombat.CooldownExplanation>Weapon quality cooldown: {0}</QEverything.EquipmentCombat.CooldownExplanation>

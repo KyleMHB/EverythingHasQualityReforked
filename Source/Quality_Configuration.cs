@@ -178,8 +178,10 @@ namespace ConfigurableQuality
     {
         BuildingDurability, WeaponDurability, ApparelDurability, WorktableSpeed, ResearchSpeed, DoorSpeed, GeneratorOutput, ConsumerDemand, BatteryCapacity, BatteryEfficiency, FoodNutrition, FoodPoisoningRisk, MedicinePotency, DrugStrength, DrugDuration, EquipmentWork, EquipmentMovement, EquipmentMedicine, EquipmentSocial, EquipmentAbilities, MeleeCooldown, RangedCooldown, TurretCooldown, TrapDamage, LinkedFurniture,
         // Appended so saved settings and the family ranges of the effects above keep their meaning.
-        CeRange, CeHandling, CeAccuracy, CeMelee, CeApparel,
-        MechWork, MechCombat, MechArmor, MechEnergy,
+        // CeHandlingCost and MechEnergyUse were saved as "CeHandling" and "MechEnergy" while they were benefit factors;
+        // Parse converts those entries.
+        CeRange, CeHandlingCost, CeAccuracy, CeMelee, CeApparel,
+        MechWork, MechCombat, MechArmor, MechEnergyUse,
         BionicEfficiency, BionicHitPoints
     }
 
@@ -292,7 +294,7 @@ namespace ConfigurableQuality
         {
             var result = new QualityConfiguration();
             if (string.IsNullOrEmpty(xml)) return result;
-            var root = XElement.Parse(xml);
+            var root = UpgradeEffects(XElement.Parse(xml));
             if (bool.TryParse(root.Element("progressionCompatibility")?.Value, out bool progression)) result.ProgressionCompatibility = progression;
             foreach (var field in typeof(ProductionSettings).GetFields())
             {
@@ -334,12 +336,38 @@ namespace ConfigurableQuality
         public static QualityConfiguration ParseSnapshot(string xml)
         {
             if (string.IsNullOrWhiteSpace(xml)) throw new FormatException("Empty preset.");
-            var original = AddLaterFields(XElement.Parse(xml));
+            // Upgraded before adding later fields, or an old "MechEnergy" entry would add MechEnergyUse switched off.
+            var original = AddLaterFields(UpgradeEffects(XElement.Parse(xml)));
             var parsed = Parse(original.ToString(SaveOptions.DisableFormatting));
             if (parsed.RecoveredFields.Count != 0 || parsed.Validate().Count != 0 ||
                 !XNode.DeepEquals(SnapshotShape(original), SnapshotShape(XElement.Parse(parsed.Serialize()))))
                 throw new FormatException("Preset is incomplete, invalid or contains unsupported data. Restore a complete preset file.");
             return parsed;
+        }
+        // Effects that were saved as benefit factors, which divided the stat, under an id that changed when they became costs.
+        private static readonly (string Old, EffectId Cost)[] benefitsMadeCosts =
+        {
+            ("CeHandling", EffectId.CeHandlingCost), ("MechEnergy", EffectId.MechEnergyUse)
+        };
+        // Converting an old entry keeps the player's switch, take-over choice and curve.
+        private static XElement UpgradeEffects(XElement root)
+        {
+            var effects = root.Element("effects");
+            if (effects == null) return root;
+            foreach (var (oldId, cost) in benefitsMadeCosts)
+            {
+                var old = effects.Elements("effect").FirstOrDefault(e => (string)e.Attribute("id") == oldId);
+                if (old == null) continue;
+                old.Remove();
+                if (effects.Elements("effect").Any(e => (string)e.Attribute("id") == cost.ToString())) continue;
+                var factors = old.Value.Split(',').Select(text => QualityNumericRange.Effect.TryParse(text, out float v) ? v : float.NaN).ToArray();
+                // Damaged factors are left for Parse to report as recovered, as for any other effect.
+                if (factors.Length == 7 && factors.All(v => !float.IsNaN(v)))
+                    old.Value = string.Join(",", QualityEffectCatalog.BenefitToCost(cost, factors).Select(v => v.ToString("R", CultureInfo.InvariantCulture)));
+                old.SetAttributeValue("id", cost.ToString());
+                effects.Add(old);
+            }
+            return root;
         }
         // A preset saved before a production field or effect existed lacks it. Adding it at its fresh-install default (group off,
         // effect off) keeps the player's preset loadable; a section that is missing outright is still treated as damage.
@@ -465,7 +493,7 @@ namespace ConfigurableQuality
 
     internal static class QualityEffectCatalog
     {
-        public static bool IsCost(EffectId id) => id == EffectId.ConsumerDemand || id == EffectId.FoodPoisoningRisk || id == EffectId.MeleeCooldown || id == EffectId.RangedCooldown || id == EffectId.TurretCooldown;
+        public static bool IsCost(EffectId id) => id == EffectId.ConsumerDemand || id == EffectId.FoodPoisoningRisk || id == EffectId.MeleeCooldown || id == EffectId.RangedCooldown || id == EffectId.TurretCooldown || id == EffectId.CeHandlingCost || id == EffectId.MechEnergyUse;
         public static float[] Curve(EffectId id, bool medium = false)
         {
             if (!medium) return IsCost(id)
@@ -475,5 +503,26 @@ namespace ConfigurableQuality
             var benefits = new[] { .6f, .8f, 1f, 1.375f, 1.75f, 2.125f, 2.5f };
             return IsCost(id) ? benefits.Select(factor => 1f / factor).ToArray() : benefits;
         }
+        // Turns factors saved when an effect was a benefit (stat divided by them) into the same effect as a cost.
+        // A Mild or Medium curve at any strength becomes that curve's cost version, so it keeps its curve and strength
+        // in the editor; Mild costs are not reciprocals (0.8, not 0.833, at Legendary). Custom factors keep their exact effect.
+        public static float[] BenefitToCost(EffectId id, float[] factors)
+        {
+            if (factors[2] == 1f)
+                foreach (bool medium in new[] { false, true })
+                {
+                    // Same strength rule as the editor's GeneratedCurve and ClassifyEffectCurve.
+                    var benefit = Curve(EffectId.BuildingDurability, medium);
+                    float strength = (float)(Math.Log(factors[6]) / Math.Log(benefit[6]));
+                    if (float.IsNaN(strength) || strength < .25f - .000001f || strength > 2.000001f) continue;
+                    strength = Math.Max(.25f, Math.Min(2f, strength));
+                    var matched = Scale(benefit, strength);
+                    if (Enumerable.Range(0, 7).All(t => Math.Abs(factors[t] - matched[t]) <= .000001f * Math.Max(1f, Math.Abs(factors[t]))))
+                        return Scale(Curve(id, medium), strength);
+                }
+            return factors.Select(v => Math.Min(10f, 1f / v)).ToArray();
+        }
+        private static float[] Scale(float[] curve, float strength) =>
+            strength == 1f ? curve : curve.Select((v, tier) => tier == 2 ? 1f : (float)Math.Exp(strength * Math.Log(v))).ToArray();
     }
 }
