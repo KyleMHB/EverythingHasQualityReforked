@@ -87,7 +87,7 @@ This refork continues [pudy248's EverythingHasQualityFork](https://github.com/pu
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome. Report problems or suggest changes through [GitHub Issues](https://github.com/KyleMHB/EverythingHasQualityReforked/issues).
+Contributions, issues, and feature requests are welcome. Report problems or suggest changes through [GitHub Issues](https://github.com/kylosu/EverythingHasQualityReforked/issues).
 
 ## Credits
 
@@ -105,11 +105,11 @@ This project inherits the original Everything Has Quality project's MIT license.
 Support me on Ko-fi. This does not imply endorsement by the original authors.
 
 [![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/I7L525WMJ6)
-[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KyleMHB/EverythingHasQualityReforked)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kylosu/EverythingHasQualityReforked)
 
 - **Steam Workshop:** [Configurable Quality](https://steamcommunity.com/sharedfiles/filedetails/?id=3710884766)
-- **Source Repository:** [KyleMHB/EverythingHasQualityReforked](https://github.com/KyleMHB/EverythingHasQualityReforked)
-- **Issue Tracker:** [GitHub Issues](https://github.com/KyleMHB/EverythingHasQualityReforked/issues)
+- **Source Repository:** [kylosu/EverythingHasQualityReforked](https://github.com/kylosu/EverythingHasQualityReforked)
+- **Issue Tracker:** [GitHub Issues](https://github.com/kylosu/EverythingHasQualityReforked/issues)
 - **Original Mod:** [Cozarkian/EverythingHasQuality](https://github.com/Cozarkian/EverythingHasQuality)
 - **Intermediate Fork:** [pudy248/EverythingHasQualityFork](https://github.com/pudy248/EverythingHasQualityFork)
 - **Harmony:** [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
